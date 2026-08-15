@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-turn-receipts"
-version = "0.1.0"
+version = "0.1.1"
 description = "Fail-closed plan and receipt contracts for agent turns. Adapter, never authority."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -22,6 +22,9 @@ dev = ["pytest>=7.0"]
 
 [tool.setuptools.packages.find]
 include = ["agent_turn_receipts*"]
+
+[tool.setuptools.package-data]
+agent_turn_receipts = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

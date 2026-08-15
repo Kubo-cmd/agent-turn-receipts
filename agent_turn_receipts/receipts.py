@@ -108,6 +108,29 @@ def validate_turn_plan(plan: Mapping[str, Any]) -> dict[str, Any]:
     return rebuilt
 
 
+def build_turn_receipt(
+    plan: Mapping[str, Any],
+    *,
+    completed_phases: Sequence[str],
+    result_kind: str = "success",
+) -> dict[str, Any]:
+    """Build a receipt bound to a validated plan. Markers follow completed phases."""
+    canonical = validate_turn_plan(plan)
+    if isinstance(completed_phases, (str, bytes)) or not isinstance(completed_phases, Sequence):
+        raise TurnReceiptError("completed_phases must be an array")
+    phases = [str(phase) for phase in completed_phases]
+    receipt = {
+        "schema_version": RECEIPT_SCHEMA,
+        "plan_sha256": canonical["plan_sha256"],
+        "run_id": canonical["run_id"],
+        "result_kind": result_kind,
+        "completed_phases": phases,
+        "state_written": "writeback" in phases,
+        "verified": "verify" in phases,
+    }
+    return validate_turn_receipt(canonical, receipt)
+
+
 def _validate_prefix(phases: Any) -> list[str]:
     if isinstance(phases, (str, bytes)) or not isinstance(phases, Sequence):
         raise TurnReceiptError("completed_phases must be an array")

@@ -7,6 +7,7 @@ from agent_turn_receipts.receipts import (
     RESULT_KINDS,
     TurnReceiptError,
     build_turn_plan,
+    build_turn_receipt,
     next_phase,
     objective_digest,
     recovery_required,
@@ -22,6 +23,7 @@ __all__ = [
     "RESULT_KINDS",
     "TurnReceiptError",
     "build_turn_plan",
+    "build_turn_receipt",
     "next_phase",
     "objective_digest",
     "recovery_required",
@@ -29,4 +31,4 @@ __all__ = [
     "validate_turn_plan",
     "validate_turn_receipt",
 ]
-__version__ = "0.1.0"
+__version__ = "0.1.1"

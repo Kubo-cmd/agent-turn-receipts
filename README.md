@@ -4,7 +4,7 @@ Fail-closed plan and receipt contracts for one agent turn.
 
 An adapter, never an authority. Validates ordered progress. Binds a receipt to an existing run, objective digest, and authority digest. Does not dispatch work, write state, spend quota, update schedules, or acquire leases.
 
-Local library. Not a fork. Not on PyPI. No GitHub remote this extract.
+Local library. Not a fork. Not on PyPI. No GitHub remote.
 
 ## Why this exists
 
@@ -34,6 +34,7 @@ from hashlib import sha256
 from agent_turn_receipts import (
     PHASES,
     build_turn_plan,
+    build_turn_receipt,
     objective_digest,
     next_phase,
     turn_committed,
@@ -46,19 +47,18 @@ plan = build_turn_plan(
     objective_sha256=objective_digest("bounded local adaptation"),
     authority_sha256=sha256(b"existing-authority").hexdigest(),
 )
-receipt = {
-    "schema_version": "lyta_turn_receipt_v1",
-    "plan_sha256": plan["plan_sha256"],
-    "run_id": plan["run_id"],
-    "result_kind": "success",
-    "completed_phases": ["execute", "result", "validate"],
-    "state_written": False,
-    "verified": False,
-}
+receipt = build_turn_receipt(plan, completed_phases=["execute", "result", "validate"])
 assert next_phase(plan, receipt) == "writeback"
 assert turn_committed(plan, receipt) is False
 assert recovery_required(plan, receipt) is False
 assert PHASES[-1] == "verify"
+```
+
+## CLI
+
+```bash
+python3 -m agent_turn_receipts plan --run-id run-37 --workflow langgraph-kanban --objective "bounded local adaptation" --authority existing-authority
+python3 -m agent_turn_receipts validate plan.json receipt.json
 ```
 
 ## Tests
